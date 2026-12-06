@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptForge Local AI v2.7 — Dongeng/Hikayat Panjang + Thinking + 127 Skills</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge" aria-hidden="true">PF2</div>
+      <div>
+        <h1>PromptForge Local AI v2.7</h1>
+        <p class="subtitle">Rust Murni 4-Model AI + Format Dongeng/Hikayat 7-Bab + 6-Stage Thinking + Safe Scanner + 127 Skill</p>
+      </div>
+    </div>
+    <div class="status-pills" id="healthPills">
+      <span class="pill pill-ok" id="pillEngine">4-Model Rust AI</span>
+      <span class="pill" id="pillRam">RAM: —</span>
+      <span class="pill" id="pillSlm">SLM: Opsional</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Panel Kiri: Input & Kontrol -->
+    <section class="panel input-panel">
+      <div class="panel-head">
+        <h2>1. Prompt Mentah Anda (Bebas Topik Apa Saja)</h2>
+        <div class="quick-examples">
+          <button type="button" class="chip" data-example="buatin api backend rust yg ringan tanpa api key buat kelola tugas offline dengan validasi ketat" data-format="hikayat">Dongeng Panjang</button>
+          <button type="button" class="chip" data-example="buatin api backend rust yg ringan tanpa api key buat kelola tugas offline dengan validasi ketat">Backend Rust</button>
+          <button type="button" class="chip" data-example="decompile apk android untuk audit ad trackers dan cek vulnerability sql injection serta ssl pinning di lab lokal">Audit Defensif &amp; APK</button>
+          <button type="button" class="chip" data-example="rancang rangkaian arduino esp32 sensor suhu dht22 dengan lcd i2c dan alarm buzzer">Hardware IoT</button>
+          <button type="button" class="chip" data-example="bantu saya menyusun strategi pemasaran tiktok untuk toko kopi rumahan modal 2 juta">Bisnis &amp; TikTok</button>
+          <button type="button" class="chip" data-example="buatkan resep nasi goreng kambing autentik untuk 5 porsi beserta takaran bumbu lengkap">Kuliner</button>
+          <button type="button" class="chip" data-example="teknik perawatan ikan cupang halfmoon kontes dan penjernihan air akuarium">Uji OOD Bebas</button>
+        </div>
+      </div>
+
+      <textarea
+        id="rawPrompt"
+        rows="6"
+        placeholder="Tulis ide atau prompt apa saja di sini (coding, hardware, bisnis, kuliner, riset, kreatif, atau topik asing di luar korpus — 100% bebas tanpa blokir)..."
+      ></textarea>
+
+      <div class="field-group">
+        <label for="extraContext">Konteks Tambahan (Opsional)</label>
+        <input
+          id="extraContext"
+          type="text"
+          placeholder="Misal: target Linux x64, anggaran 2 juta, audiens pemula, atau batasan khusus"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="workspaceDir">Direktori Workspace Pra-Telusur Aman (Opsional — Saring Nama &amp; Isi Dulu)</label>
+        <input
+          id="workspaceDir"
+          type="text"
+          placeholder="Misal: /path/ke/proyek-kamu (otomatis melewati .env, kunci, biner &amp; file sensitif)"
+        />
+      </div>
+
+      <div class="controls-grid">
+        <div class="field-group">
+          <label for="outputFormat">Format Prompt</label>
+          <select id="outputFormat">
+            <option value="xml" selected>XML Terstruktur (Rekomendasi AI)</option>
+            <option value="hikayat">Dongeng / Hikayat Panjang (7-Bab Naratif Mendalam)</option>
+            <option value="system_user">System + User Prompt (Dual Pair)</option>
+            <option value="markdown">Markdown Blueprint</option>
+            <option value="costar">CO-STAR + Verification</option>
+            <option value="json">JSON Contract</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="depth">Kedalaman / Panjang</label>
+          <select id="depth">
+            <option value="mega" selected>Mega Blueprint (1000+ Baris — Variatif &amp; Mendalam)</option>
+            <option value="comprehensive">Comprehensive (Multi-Bab Lengkap + CoV)</option>
+            <option value="detailed">Detailed (Menengah-Panjang)</option>
+            <option value="standard">Standard (Ringkas Terstruktur)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="minLines">Target Baris Minimum (0 = Otomatis)</label>
+          <input
+            id="minLines"
+            type="number"
+            min="0"
+            max="5000"
+            step="100"
+            value="0"
+            placeholder="Misal: 1000, 1200, 1500"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="outputLanguage">Bahasa Keluaran</label>
+          <select id="outputLanguage">
+            <option value="auto" selected>Otomatis (Ikuti Input)</option>
+            <option value="id">Bahasa Indonesia</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="clarityMode">Mode Penyelarasan Bahasa (Tanpa Blokir)</label>
+          <select id="clarityMode">
+            <option value="auto" selected>Auto (Perjelas Slang Teknik)</option>
+            <option value="defensive_soothing">Defensive Soothing (Akademis &amp; Anti False-Positive)</option>
+            <option value="preserve_exact">Preserve Exact (100% Kata Asli Utuh)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="targetModel">Target Model AI</label>
+          <select id="targetModel">
+            <option value="universal" selected>Universal (Semua AI)</option>
+            <option value="gemini">Gemini</option>
+            <option value="claude">Claude</option>
+            <option value="gpt">GPT / ChatGPT</option>
+            <option value="local_slm">Local SLM (Ollama/llama.cpp)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="thinkingLevel">Tingkat Thinking / Effort (Planner-&gt;Executor)</label>
+          <select id="thinkingLevel">
+            <option value="auto" selected>Auto (Kalibrasi Geometris Otomatis)</option>
+            <option value="minimal">Minimal (~512 tok)</option>
+            <option value="low">Low (~1024 tok)</option>
+            <option value="medium">Medium (~4096 tok)</option>
+            <option value="high">High (~8192 tok)</option>
+            <option value="xhigh">XHigh (~16384 tok)</option>
+            <option value="max">Max (~32768 tok)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="profileId">Profil Gaya Instruksi</label>
+          <select id="profileId">
+            <option value="universal_engineer" selected>Universal Expert &amp; Architect</option>
+            <option value="hikayat_storyteller">Cerita Pengantar Ringkas (Hikayat)</option>
+            <option value="rebase_technical">REBASE Ground-Truth (GEMINi.md)</option>
+            <option value="core_autonomous_deliberation">Core Autonomous 5-Gate (~/.gemini/GEMINI.md)</option>
+            <option value="software_architect">Principal Systems &amp; Strategy</option>
+            <option value="defensive_auditor">Quality &amp; Security Auditor</option>
+            <option value="academic_researcher">Deep Researcher &amp; Educator</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label class="toggle-wrap">
+            <input type="checkbox" id="deepThinking" checked />
+            <span>Berpikir Mendalam Qwen3-0.6B GGUF (Tulis Baru Tanpa Templat &amp; Tanpa Ulang Kalimat)</span>
+          </label>
+          <label class="toggle-wrap">
+            <input type="checkbox" id="useLocalSlm" />
+            <span>Poles Eksternal Tambahan via Ollama / llama.cpp (jika aktif)</span>
+          </label>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" id="btnClear">Bersihkan</button>
+          <button type="button" class="btn btn-secondary" id="btnVary" title="Rakit variasi sudut pandang &amp; narasi baru">Variasi Baru</button>
+          <button type="button" class="btn btn-primary" id="btnOptimize">Kompilasi Prompt Panjang</button>
+        </div>
+      </div>
+
+      <!-- Diagnostik 4-Model AI Lokal -->
+      <div class="diag-card" id="diagCard" hidden>
+        <div class="diag-header">
+          <h3>Analisis 4-Model AI Lokal</h3>
+          <span class="meta-badge" id="latencyBadge">0 ms</span>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <span class="metric-label">Domain Terdeteksi</span>
+            <strong id="diagDomain">—</strong>
+            <small id="diagDomainConf">—</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Arketipe Tugas</span>
+            <strong id="diagArchetype">—</strong>
+            <small id="diagArchConf">—</small>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Skor Kualitas AI</span>
+            <strong id="diagScore">—</strong>
+            <small id="diagDelta">—</small>
+          </div>
+        </div>
+
+        <div class="bars-grid" id="scoreBars"></div>
+
+        <div class="tags-section">
+          <div id="oodWrap" hidden>
+            <span class="mini-title">Deteksi Topik Baru (OOD Adaptif Aktif)</span>
+            <p class="clarity-note" id="diagOod"></p>
+          </div>
+          <div id="workspaceWrap" hidden>
+            <span class="mini-title">Pra-Telusur Workspace Aman (Anti-Baca Berkas Tidak Baik)</span>
+            <p class="clarity-note" id="diagWorkspace"></p>
+          </div>
+          <div id="deepThinkWrap" hidden>
+            <span class="mini-title" id="diagDeepThinkMeta">Deep Thinking 5-Putaran (Test-Time Compute Lokal)</span>
+            <ul class="compact-list" id="diagDeepThinkList"></ul>
+          </div>
+          <div id="thinkingWrap" hidden>
+            <span class="mini-title" id="diagThinkingMeta">Alur Thinking Lokal (6-Tahap Planner -&gt; Executor)</span>
+            <ul class="compact-list" id="diagThinkingSteps"></ul>
+          </div>
+          <div id="skillsWrap" hidden>
+            <span class="mini-title">Skill .gemini &amp; GEMINI.md Terlatih yang Aktif</span>
+            <div class="tag-list" id="diagSkills"></div>
+          </div>
+          <div>
+            <span class="mini-title">Suara 4-Model Ensemble (Neural MLP • LR • Log-Odds NB • k-NN)</span>
+            <div class="tag-list" id="diagVotes"></div>
+          </div>
+          <div>
+            <span class="mini-title">Status Kejelasan (Nol Pemblokiran)</span>
+            <p class="clarity-note" id="diagClarity">—</p>
+          </div>
+          <div>
+            <span class="mini-title">Entitas, Topik Inti &amp; Kendala Terdeteksi</span>
+            <div class="tag-list" id="diagEntities"></div>
+          </div>
+          <div id="neighborsWrap" hidden>
+            <span class="mini-title">Pola Memori Semantik Terdekat (k-NN)</span>
+            <ul class="compact-list" id="diagNeighbors"></ul>
+          </div>
+          <div id="clarificationsWrap" hidden>
+            <span class="mini-title">Istilah Teknis yang Diselaraskan</span>
+            <ul class="compact-list" id="diagClarifications"></ul>
+          </div>
+          <div id="gapsWrap" hidden>
+            <span class="mini-title">Celah Konteks yang Otomatis Ditutup</span>
+            <ul class="compact-list" id="diagGaps"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel Kanan: Prompt Panjang Hasil + Riwayat & Latih Lokal -->
+    <section class="panel output-panel">
+      <div class="panel-head">
+        <div>
+          <h2>2. Prompt Panjang Siap Pakai AI</h2>
+          <p class="output-meta" id="outputMeta">Belum ada hasil — masukkan prompt mentah lalu klik Kompilasi.</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" id="btnCopy" disabled>Salin</button>
+          <button type="button" class="btn btn-secondary" id="btnDownload" disabled>Unduh</button>
+        </div>
+      </div>
+
+      <pre class="prompt-output" id="optimizedOutput">Hasil kompilasi prompt panjang terstruktur akan tampil di sini dalam format literal (XML, System+User, Markdown, CO-STAR, atau JSON) agar langsung bisa disalin ke model AI pilihan Anda.</pre>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="historyTab">Riwayat Lokal</button>
+        <button type="button" class="tab-btn" data-tab="trainTab">Latih 4-Model AI Lokal</button>
+      </div>
+
+      <div class="tab-content" id="historyTab">
+        <div class="tab-toolbar">
+          <span class="mini-title">Riwayat Tersimpan di Disk Lokal</span>
+          <button type="button" class="btn btn-ghost" id="btnClearHistory">Hapus Riwayat</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <p class="empty-hint">Belum ada riwayat lokal.</p>
+        </div>
+      </div>
+
+      <div class="tab-content" id="trainTab" hidden>
+        <div class="train-box">
+          <p class="empty-hint">Ajari Neural MLP + LR + CNB + k-NN lokal dengan contoh domain Anda sendiri (tersimpan lokal di <code>data/custom_samples.json</code>).</p>
+          <input id="sampleText" type="text" placeholder="Contoh teks prompt baru untuk dilatih..." />
+          <div class="train-row">
+            <select id="sampleDomain"></select>
+            <select id="sampleArchetype"></select>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary" id="btnAddSample">Tambah &amp; Latih Ulang</button>
+            <button type="button" class="btn btn-secondary" id="btnRetrain">Latih Ulang 4-Model AI</button>
+          </div>
+          <p class="train-status" id="trainStatus"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

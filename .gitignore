@@ -1,0 +1,28 @@
+# Build artifacts & temporary files
+/target/
+*.rs.bk
+*.log
+*.tmp
+*.swp
+.DS_Store
+
+# Large GGUF model weights (>100 MB GitHub limit — unduh dengan `./run.sh download-model`)
+/models/*.gguf
+/models/*.gguf.part
+
+# Local private runtime history & user-added samples
+/data/history.json
+/data/custom_samples.json
+
+# Unrelated workspace files outside PromptForge
+/GEMINi.md
+/minimind/
+/captcha_audit/
+/captchaaudit
+/upstream_filter/
+/upstream_filter.zip
+/agy_trace.py
+/agytrace
+/AGYTRACE.md
+/policyfilter
+/tests/

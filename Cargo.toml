@@ -1,0 +1,16 @@
+[package]
+name = "promptforge"
+version = "3.0.0"
+edition = "2021"
+description = "PromptForge Local AI v3.0 — Pure-Rust AVX2 Qwen3-0.6B GGUF Reasoning Engine + Zero-Template Prompt Architect"
+readme = "README.md"
+
+[[bin]]
+name = "promptforge"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
